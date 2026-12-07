@@ -1,0 +1,15 @@
+/* Clean anime UI shared by the bookshelf and all three game scenes. */
+:root{--paper:#f3f7fc;--ink:#21344f;--red:#ed7544;--teal:#287fad;--yellow:#ffd36a;--muted:#64768d;--line:#dce6f1;--white:#fff}
+body{background:linear-gradient(180deg,#f9fcff 0,#edf5ff 760px,#f5f8fd 1300px);color:var(--ink)}
+body:before{display:none}.site-header{border-color:#dce6f1}.brand svg{fill:#ef8150;stroke:#243b58}.hero-copy>p{color:#61738a}.tiny-star{border-radius:7px;background:#ed7544}
+.hero-sun,.floating-note,.hero-stamp,.how-doodle{display:none}.hero-art{filter:drop-shadow(0 18px 20px #1e47791c)}
+.primary-link{background:#254b7e;border-radius:10px;box-shadow:0 6px 15px #244f7620}.primary-link:hover{box-shadow:0 10px 22px #244f7630}
+.marquee{border-color:#dce6f1;background:#e5effb;color:#315881}.book-card{border:1px solid #d5e1f0;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #254e7810}.book-card:hover{box-shadow:0 14px 28px #254e7820}
+.cover-area{border:0}.cover-sticker{border:1px solid #d0def0;border-radius:7px;box-shadow:0 2px 7px #112e4c1c;transform:none;color:#28466b}.issue-number{color:#fff;text-shadow:0 1px 4px #10294c}.cover-bottom{background:#10294c;color:#b8d8fa}.action-tags span{background:#eaf2fc;border-radius:6px;color:#466581}.enter-book{border-color:#dce6f1;color:#315b8b}
+.how-strip{border-color:#dce6f1}.hero h1,.section-intro h2,.book-info h3{color:#21344f}.sound-button,.mode-button{background:#fff;border:1px solid #d7e3f2;border-radius:9px}
+.hud{border:1px solid #d7e3f2;border-radius:16px 16px 0 0;background:#fff}.hud>div{border-color:#e4edf7}.hud b{font-family:inherit;font-weight:800;font-variant-numeric:tabular-nums;color:#274463}.hud span{color:#74879d}
+.stage-frame{border:1px solid #d7e3f2;box-shadow:0 9px 30px #1d426b12;background:#dbe9f6}.live-hint{background:#fff;border:1px solid #d7e3f2;border-radius:0 0 14px 14px;color:#4a6581;margin-top:0}.live-hint button{border-color:#dfebf6}
+.guide-paper,.camera-paper{border:1px solid #d7e3f2;border-radius:15px;background:#fff;box-shadow:0 5px 18px #1d426b08}.guide-paper:before{display:none}.guide-paper h2{color:#24446a}.control-step b{color:var(--accent)}.control-step small{color:#647a93}.mode-caption{border-color:#dce6f1;color:#287fa3}.camera-preview{border-radius:9px;overflow:hidden}.margin-note p{color:#6b819b}
+.result-card{border:1px solid #cbdcf0;border-radius:20px;box-shadow:0 16px 55px #132e5735;transform:none}.solid-button{border-radius:9px;background:#2e5e91}.plain-button{border-radius:7px}dialog{border:1px solid #c9d9ef;border-radius:20px;background:#fff;box-shadow:0 22px 75px #17345f3d}dialog::backdrop{background:#18335380}.mode-choice{border-color:#dbe6f4;border-radius:12px}.mode-choice:hover{background:#f1f7ff}.choice-icon{color:#3d79ad}
+#toast{background:#254d79;color:#fff;border-radius:10px;box-shadow:0 8px 25px #17345630}.file-notice{background:#e8f1ff;border-color:#cbdcf2;color:#315376}
+@media(max-width:560px){.book-card{border-radius:14px}.hud{border-radius:12px 12px 0 0}.guide-paper,.camera-paper{border-radius:12px}.result-card{box-shadow:0 12px 35px #132e5730}}

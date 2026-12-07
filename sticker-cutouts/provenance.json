@@ -1,0 +1,592 @@
+[
+  {
+    "name": "fireboy",
+    "source": 1,
+    "crop": [
+      22,
+      20,
+      155,
+      238
+    ]
+  },
+  {
+    "name": "watergirl",
+    "source": 1,
+    "crop": [
+      151,
+      20,
+      288,
+      237
+    ]
+  },
+  {
+    "name": "fire-water-title",
+    "source": 1,
+    "crop": [
+      294,
+      31,
+      713,
+      160
+    ]
+  },
+  {
+    "name": "robot-green",
+    "source": 1,
+    "crop": [
+      610,
+      156,
+      729,
+      309
+    ]
+  },
+  {
+    "name": "robot-purple",
+    "source": 1,
+    "crop": [
+      733,
+      157,
+      863,
+      311
+    ]
+  },
+  {
+    "name": "robot-black",
+    "source": 1,
+    "crop": [
+      862,
+      156,
+      981,
+      312
+    ]
+  },
+  {
+    "name": "bomb-it",
+    "source": 1,
+    "crop": [
+      20,
+      303,
+      559,
+      404
+    ]
+  },
+  {
+    "name": "robot-blue",
+    "source": 1,
+    "crop": [
+      552,
+      303,
+      680,
+      461
+    ]
+  },
+  {
+    "name": "robot-orange",
+    "source": 1,
+    "crop": [
+      786,
+      303,
+      930,
+      460
+    ]
+  },
+  {
+    "name": "robot-lime",
+    "source": 1,
+    "crop": [
+      926,
+      302,
+      1032,
+      464
+    ]
+  },
+  {
+    "name": "gold-miner",
+    "source": 1,
+    "crop": [
+      1280,
+      300,
+      1505,
+      467
+    ]
+  },
+  {
+    "name": "gold-title",
+    "source": 1,
+    "crop": [
+      1127,
+      465,
+      1502,
+      568
+    ]
+  },
+  {
+    "name": "sunflower",
+    "source": 1,
+    "crop": [
+      494,
+      729,
+      651,
+      901
+    ]
+  },
+  {
+    "name": "ice-pea",
+    "source": 1,
+    "crop": [
+      644,
+      727,
+      832,
+      902
+    ]
+  },
+  {
+    "name": "peashooter",
+    "source": 1,
+    "crop": [
+      823,
+      727,
+      990,
+      902
+    ]
+  },
+  {
+    "name": "cone-zombie",
+    "source": 1,
+    "crop": [
+      1004,
+      565,
+      1186,
+      880
+    ]
+  },
+  {
+    "name": "mushroom",
+    "source": 1,
+    "crop": [
+      665,
+      936,
+      787,
+      1064
+    ]
+  },
+  {
+    "name": "walnut",
+    "source": 1,
+    "crop": [
+      886,
+      891,
+      1025,
+      1049
+    ]
+  },
+  {
+    "name": "dragon",
+    "source": 1,
+    "crop": [
+      1205,
+      790,
+      1413,
+      1064
+    ]
+  },
+  {
+    "name": "pup-duo",
+    "source": 1,
+    "crop": [
+      286,
+      753,
+      504,
+      903
+    ]
+  },
+  {
+    "name": "angry-red",
+    "source": 2,
+    "crop": [
+      28,
+      264,
+      160,
+      377
+    ]
+  },
+  {
+    "name": "angry-yellow",
+    "source": 2,
+    "crop": [
+      153,
+      269,
+      267,
+      378
+    ]
+  },
+  {
+    "name": "angry-green",
+    "source": 2,
+    "crop": [
+      270,
+      266,
+      369,
+      376
+    ]
+  },
+  {
+    "name": "angry-logo",
+    "source": 2,
+    "crop": [
+      49,
+      54,
+      396,
+      240
+    ]
+  },
+  {
+    "name": "psyduck",
+    "source": 2,
+    "crop": [
+      241,
+      633,
+      358,
+      752
+    ]
+  },
+  {
+    "name": "squirtle",
+    "source": 2,
+    "crop": [
+      238,
+      480,
+      372,
+      620
+    ]
+  },
+  {
+    "name": "umbrella",
+    "source": 2,
+    "crop": [
+      354,
+      273,
+      483,
+      423
+    ]
+  },
+  {
+    "name": "pokeball",
+    "source": 2,
+    "crop": [
+      697,
+      344,
+      793,
+      435
+    ]
+  },
+  {
+    "name": "pokemon-title",
+    "source": 2,
+    "crop": [
+      505,
+      456,
+      962,
+      596
+    ]
+  },
+  {
+    "name": "pikachu",
+    "source": 2,
+    "crop": [
+      343,
+      444,
+      517,
+      611
+    ]
+  },
+  {
+    "name": "jigglypuff",
+    "source": 2,
+    "crop": [
+      480,
+      588,
+      650,
+      743
+    ]
+  },
+  {
+    "name": "charmander",
+    "source": 2,
+    "crop": [
+      628,
+      724,
+      752,
+      915
+    ]
+  },
+  {
+    "name": "gengar",
+    "source": 2,
+    "crop": [
+      543,
+      718,
+      639,
+      821
+    ]
+  },
+  {
+    "name": "eevee",
+    "source": 2,
+    "crop": [
+      746,
+      898,
+      915,
+      1057
+    ]
+  },
+  {
+    "name": "victini",
+    "source": 2,
+    "crop": [
+      914,
+      895,
+      1055,
+      1058
+    ]
+  },
+  {
+    "name": "piplup",
+    "source": 2,
+    "crop": [
+      40,
+      729,
+      172,
+      906
+    ]
+  },
+  {
+    "name": "cubone",
+    "source": 2,
+    "crop": [
+      236,
+      750,
+      379,
+      925
+    ]
+  },
+  {
+    "name": "chikorita",
+    "source": 2,
+    "crop": [
+      642,
+      886,
+      754,
+      1035
+    ]
+  },
+  {
+    "name": "roco-hero",
+    "source": 2,
+    "crop": [
+      793,
+      18,
+      1008,
+      261
+    ]
+  },
+  {
+    "name": "roco-title",
+    "source": 2,
+    "crop": [
+      1224,
+      21,
+      1492,
+      265
+    ]
+  },
+  {
+    "name": "roco-cat",
+    "source": 2,
+    "crop": [
+      1232,
+      552,
+      1424,
+      735
+    ]
+  },
+  {
+    "name": "roco-fire",
+    "source": 2,
+    "crop": [
+      1092,
+      754,
+      1236,
+      903
+    ]
+  },
+  {
+    "name": "pink-star",
+    "source": 2,
+    "crop": [
+      192,
+      206,
+      255,
+      268
+    ]
+  },
+  {
+    "name": "wolf-portrait",
+    "source": 3,
+    "crop": [
+      225,
+      9,
+      337,
+      148
+    ]
+  },
+  {
+    "name": "goat-title",
+    "source": 3,
+    "crop": [
+      395,
+      20,
+      937,
+      152
+    ]
+  },
+  {
+    "name": "goat-running",
+    "source": 3,
+    "crop": [
+      389,
+      184,
+      493,
+      302
+    ]
+  },
+  {
+    "name": "wolf-smile",
+    "source": 3,
+    "crop": [
+      490,
+      315,
+      641,
+      498
+    ]
+  },
+  {
+    "name": "goat-smile",
+    "source": 3,
+    "crop": [
+      602,
+      344,
+      767,
+      498
+    ]
+  },
+  {
+    "name": "goat-letter",
+    "source": 3,
+    "crop": [
+      454,
+      500,
+      550,
+      608
+    ]
+  },
+  {
+    "name": "goat-princess",
+    "source": 3,
+    "crop": [
+      553,
+      516,
+      655,
+      659
+    ]
+  },
+  {
+    "name": "goat-hero",
+    "source": 3,
+    "crop": [
+      206,
+      559,
+      369,
+      728
+    ]
+  },
+  {
+    "name": "wolf-red",
+    "source": 3,
+    "crop": [
+      1001,
+      651,
+      1131,
+      745
+    ]
+  },
+  {
+    "name": "goat-reader",
+    "source": 3,
+    "crop": [
+      254,
+      758,
+      391,
+      925
+    ]
+  },
+  {
+    "name": "wolf-laugh",
+    "source": 3,
+    "crop": [
+      153,
+      768,
+      267,
+      927
+    ]
+  },
+  {
+    "name": "wolf-king",
+    "source": 3,
+    "crop": [
+      705,
+      725,
+      793,
+      864
+    ]
+  },
+  {
+    "name": "speech",
+    "source": 3,
+    "crop": [
+      540,
+      657,
+      770,
+      709
+    ]
+  },
+  {
+    "name": "skateboard",
+    "source": 3,
+    "crop": [
+      1143,
+      730,
+      1235,
+      847
+    ]
+  },
+  {
+    "name": "goat-logo",
+    "source": 3,
+    "crop": [
+      393,
+      850,
+      969,
+      925
+    ]
+  },
+  {
+    "name": "goat-pilot",
+    "source": 3,
+    "crop": [
+      1155,
+      428,
+      1282,
+      581
+    ]
+  }
+]
