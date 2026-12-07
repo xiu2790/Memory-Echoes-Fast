@@ -1,0 +1,407 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>上学路上</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#30271f;color:#fcf0d2;font-family:"Microsoft YaHei",sans-serif}
+main{position:relative;width:min(100vw,132dvh,960px);overflow:hidden;border:1px solid #9a7050;box-shadow:0 16px 60px #160d0880}
+canvas{display:block;width:100%;height:auto;touch-action:none}.hud{position:absolute;inset:10px 10px auto;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
+.hud span{padding:5px 8px;background:#392d26e6;border:1px solid #e4bf81;border-radius:4px;font-size:13px}
+#effects{position:absolute;top:52px;left:10px;color:#523721;background:#ffe6ad;padding:4px 8px;border-radius:3px;font-size:12px}
+section{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);text-align:center;padding:20px 12px;background:#efdbaf;color:#56382c;border:4px double #a66943;box-shadow:0 8px 24px #38251e80}
+h1{margin:0 0 8px;font-size:clamp(24px,7vw,44px)}p{font-size:13px;line-height:1.6}button{font:inherit;padding:8px 22px;background:#8c4435;color:#fff0c9;border:1px solid #663c28;cursor:pointer}#portrait{height:105px;max-width:112px;object-fit:contain}
+</style>
+<main><canvas width="960" height="724" aria-label="横版剪纸跑酷场景"></canvas>
+<div class="hud"><span id="season">春 · 0 米</span><span id="coins">金币 0</span><span id="points">得分 0</span><span id="record">最佳 0</span></div><button id="sound-toggle" type="button" aria-pressed="true" style="position:absolute;right:10px;top:49px;padding:4px 8px;font-size:12px">音效开</button><span id="effects" hidden></span>
+<section id="menu"><img id="portrait" alt="戴圆眼镜的红发校服女孩" src="./street-art-v5/53b43b684fff1eb5.webp"><h1 id="title">上学路上</h1><p id="tip">空格或 ↑ 跳跃 · ↓ 滑铲<br>手机轻点跳跃，向下滑动滑铲</p><button id="start">出发</button></section>
+</main><script src="./interaction-sfx.js"></script>
+<script>
+const canvas=document.querySelector('canvas'),g=canvas.getContext('2d');
+const menu=document.querySelector('#menu'),title=document.querySelector('#title'),tip=document.querySelector('#tip'),start=document.querySelector('#start');
+const money=document.querySelector('#coins'),points=document.querySelector('#points'),record=document.querySelector('#record'),effects=document.querySelector('#effects');
+// Kenney Digital Audio and Impact Sounds, CC0.
+const sounds=new Map(Object.entries({jump:.34,bounce:.46}).map(([name,volume])=>{
+ const audio=new Audio('./runner-sfx/'+name+'.ogg');
+ audio.preload='auto';audio.volume=volume;
+ return [name,audio];
+}));
+let soundEnabled=true;
+const soundToggle=document.querySelector('#sound-toggle');
+soundToggle.onclick=()=>{
+ soundEnabled=!soundEnabled;
+ soundToggle.textContent=soundEnabled?'音效开':'音效关';
+ soundToggle.setAttribute('aria-pressed',String(soundEnabled));
+ if(!soundEnabled)for(const audio of sounds.values())audio.pause();
+};
+function playSound(name){
+ if(!soundEnabled)return;
+ const audio=sounds.get(name);
+ if(!audio){window.interactionSfx?.(name==='hit'?'impact':name);return;}
+ if(!audio.paused&&audio.currentTime<.07)return;
+ audio.currentTime=0;
+ audio.play().catch(()=>{});
+}
+const obstacleSounds={
+ box:'wood',beam:'wood',cart:'wood',breakfast:'crockery',books:'paper',
+ leaves:'leaves',fallHeap:'leaves',snow:'crunch',tanghulu:'wood',
+ repair:'metal',planter:'crockery',melon:'rubber',watering:'metal',
+ cooler:'metal',pumpkins:'rubber',
+};
+let best=0;try{best=Number(localStorage.getItem('paper-street-run-best'))||0;}catch{}
+record.textContent='最佳 '+best;
+let active=false,last=0,distance=0,score=0,coins=0,speed=215,height=0,vertical=0,slide=0,magnet=0,boost=0,shield=false;
+let objects=[],pointer=null;
+const ground=587,origin=196,sectionLength=1950,seasonLength=3900,streetLength=2172,exitLength=300;
+const seasonOverlap=160,seasonStride=streetLength-seasonOverlap;
+const seasons=[
+ {name:'春',obstacles:['planter','watering']},
+ {name:'夏',obstacles:['melon','cooler']},
+ {name:'秋',obstacles:['fallHeap','pumpkins']},
+ {name:'冬',obstacles:['snow','sled']},
+];
+const power=['magnet','shield','boost'];
+const obstacles={
+ box:{width:45,height:38,topShift:4,clearance:36,shadow:19},
+ cart:{width:106,height:121,topShift:3,clearance:113,shadow:45,rebound:235},
+ beam:{width:101,height:74,topShift:-1,shadow:40},
+ leaves:{width:70,height:17,topShift:0,clearance:15,shadow:24},
+ breakfast:{width:115,height:121,topShift:0,clearance:113,shadow:44,rebound:215},
+ tanghulu:{width:92,height:79,topShift:0,clearance:73,shadow:34,coins:[63,104,120,104,63]},
+ repair:{width:125,height:103,topShift:0,clearance:96,shadow:47,coins:[72,124,140,124,72]},
+ books:{width:109,height:104,topShift:0,clearance:97,shadow:42,rebound:195,coins:[73,126,141,126,73]},
+ planter:{width:62,height:34,topShift:0,clearance:31,shadow:25,coins:[49,70,84,70,49]},
+ melon:{width:65,height:36,topShift:0,clearance:33,shadow:26,coins:[50,72,86,72,50]},
+ fallHeap:{width:70,height:24,topShift:0,clearance:20,shadow:25,coins:[42,58,72,58,42]},
+ snow:{width:70,height:21,topShift:0,clearance:17,shadow:25,coins:[39,55,69,55,39]},
+ watering:{width:65,height:36,topShift:0,clearance:32,shadow:25},
+ cooler:{width:66,height:32,topShift:0,clearance:29,shadow:25},
+ pumpkins:{width:60,height:40,topShift:0,clearance:36,shadow:24},
+ sled:{width:68,height:22,topShift:0,clearance:18,shadow:25},
+};
+const routeSections=[
+ [[195,'box'],[445,'beam'],[720,'breakfast'],[1010,'box'],[1300,'beam'],[1590,'cart']],
+ [[-75,'leaves'],[420,'beam'],[650,'tanghulu'],[910,'box'],[1140,'beam'],[1390,'breakfast'],[1685,'box']],
+ [[305,'beam'],[590,'repair'],[840,'beam'],[1070,'box'],[1315,'beam'],[1565,'breakfast'],[1830,'beam']],
+ [[195,'leaves'],[425,'beam'],[665,'books'],[935,'beam'],[1165,'box'],[1405,'beam'],[1655,'breakfast'],[1925,'beam']],
+];
+let nextSection=0;
+function runningSpeed(distance){
+ return 215+205*(1-Math.exp(-distance/4700));
+}
+function cameraX(){return Math.max(0,origin+distance-235);}
+function appendSection(index){
+ const start=index*sectionLength;
+ const season=seasons[Math.floor(start/seasonLength)%seasons.length];
+ const pattern=routeSections[index%routeSections.length];
+ const seasonalObstacle=season.obstacles[index%2];
+ const placements=pattern.map(([at,type],i)=>[start+at,type==='leaves'||i===0&&type==='box'?seasonalObstacle:type]);
+ if(!placements.some(([,type])=>type===seasonalObstacle)){
+  const crate=placements.find(placement=>placement[1]==='box');
+  if(crate)crate[1]=seasonalObstacle;
+ }
+ for(const [at,type] of placements){
+  objects.push({at,type});
+  const levels=obstacles[type].coins??(type==='beam'?[20,20,20,20,20]:type==='cart'||type==='breakfast'?[80,143,158,143,80]:type==='leaves'?[38,50,64,50,38]:[57,82,93,82,57]);
+  for(const [i,offset] of [-74,-37,0,37,74].entries()){
+   objects.push({at:at+offset,type:'coin',level:levels[i]});
+  }
+ }
+ for(const [at,type] of [[314,'magnet'],[535,'shield'],[1000,'boost'],[1510,'magnet']]){
+  if(!placements.some(([position])=>Math.abs(position-start-at)<60))objects.push({at:start+at,type});
+ }
+}
+function streamCourse(){
+ while(nextSection*sectionLength<distance+1450)appendSection(nextSection++);
+}
+function newRun(){
+ playSound('power');
+ distance=score=coins=height=vertical=slide=magnet=boost=0;speed=215;shield=false;
+ objects=[];nextSection=0;streamCourse();active=true;menu.hidden=true;start.blur();updateHud();
+}
+function updateHud(){
+ const season=seasons[Math.floor(distance/seasonLength)%seasons.length];
+ document.querySelector('#season').textContent=season.name+' · '+Math.floor(distance/10)+' 米';
+ money.textContent='金币 '+coins;points.textContent='得分 '+Math.floor(score);
+ const label=[magnet>0?'磁铁 '+Math.ceil(magnet)+'秒':'',shield?'护盾 ×1':'',boost>0?'双倍分 '+Math.ceil(boost)+'秒':''].filter(Boolean).join(' · ');
+ if(effects.textContent!==label)effects.textContent=label;effects.hidden=!label;
+}
+function finish(){
+ active=false;best=Math.max(best,Math.floor(score));record.textContent='最佳 '+best;
+ try{localStorage.setItem('paper-street-run-best',best);}catch{}
+ title.textContent='跑了 '+Math.floor(distance/10)+' 米';
+ tip.textContent='金币 '+coins+' · 得分 '+Math.floor(score);
+ start.textContent='再跑一次';menu.hidden=false;start.focus({preventScroll:true});
+}
+function move(direction){
+ if(!active)return;
+ if(direction==='up'&&height===0){vertical=810;slide=0;playSound('jump');}
+ if(direction==='down'){if(slide===0)playSound('wipe');slide=.75;if(height>0)vertical=-680;}
+}
+start.onclick=newRun;
+const keys={ArrowUp:'up',w:'up',' ':'up',ArrowDown:'down',s:'down'};
+addEventListener('keydown',e=>{const direction=keys[e.key];if(!direction||!active||e.repeat)return;e.preventDefault();move(direction);});
+canvas.onpointerdown=e=>{if(active){canvas.setPointerCapture(e.pointerId);pointer={id:e.pointerId,y:e.clientY};}};
+canvas.onpointercancel=()=>{pointer=null;};
+canvas.onpointerup=e=>{
+ if(!pointer||pointer.id!==e.pointerId)return;
+ const dy=e.clientY-pointer.y;pointer=null;move(dy>25?'down':'up');
+};
+function advance(dt){
+ if(!active)return;
+ const previousDistance=distance;
+ speed=runningSpeed(distance);distance+=speed*dt;score+=speed*dt/10*(boost>0?2:1);
+ streamCourse();
+ const previousHeight=height;
+ if(vertical||height){vertical-=2250*dt;height=Math.max(0,height+vertical*dt);if(!height)vertical=0;}
+ slide=Math.max(0,slide-dt);magnet=Math.max(0,magnet-dt);boost=Math.max(0,boost-dt);
+ for(const item of objects){
+  if(item.done)continue;
+  if(item.spring>0)item.spring=Math.max(0,item.spring-dt);
+  const dx=item.at-distance;
+  if(item.type==='coin'){
+   const dy=(slide>0?19:height+28)-item.level;
+   if(Math.abs(dx)<26&&Math.abs(dy)<31||magnet>0&&Math.hypot(dx,dy)<115){item.done=true;coins++;score+=boost>0?20:10;playSound('coin');}
+   continue;
+  }
+  const obstacle=obstacles[item.type];
+  if(obstacle?.rebound&&!item.landed&&vertical<0&&previousHeight>=obstacle.height&&height<obstacle.height){
+   const contact=(previousHeight-obstacle.height)/(previousHeight-height);
+   const landingX=previousDistance+(distance-previousDistance)*contact;
+   if(Math.abs(item.at-landingX)<obstacle.width*.5){
+    height=obstacle.height;vertical=Math.max(obstacle.rebound,-vertical*.46);
+    item.landed=true;item.passed=true;item.spring=.42;
+    playSound(obstacleSounds[item.type]||'wood');
+    playSound('bounce');
+   }
+  }
+  const reach=obstacle?obstacle.width*.35:25;
+  if(Math.abs(dx)>reach)continue;
+  if(power.includes(item.type)){
+   if(height>42)continue;
+   item.done=true;if(item.type==='magnet')magnet=6;if(item.type==='shield')shield=true;if(item.type==='boost')boost=7;
+   playSound('power');
+  }else{
+   const pass=item.type==='beam'?slide>0&&height<11:height>obstacles[item.type].clearance;
+   if(pass){item.passed=true;continue;}
+   if(item.passed)continue;
+   playSound(obstacleSounds[item.type]||'hit');
+   if(shield){shield=false;item.done=true;}else{finish();break;}
+  }
+ }
+ if(previousHeight>0&&height===0&&active)playSound('land');
+ objects=objects.filter(item=>!item.done&&item.at>distance-280);
+ updateHud();
+}
+streamCourse();
+const streetArt=new Image(),streetExit=new Image(),spriteSheet=new Image(),leafPile=new Image();
+streetArt.src='./street-art-v5/0ad7ffa5219b90e3.webp';spriteSheet.src='./street-art-v5/abf62a03588bb68a.webp';
+streetExit.src='./street-art-v5/aa0dc9fbf921a754.webp';
+const cutouts=new Map();
+const seasonSources=["./street-art-v5/908c269bf51df6d7.webp","./street-art-v5/9d1d7fcf42ff67b3.webp","./street-art-v5/f6497fa2b17bdf2f.webp","./street-art-v5/430ea5eb017c98e1.webp"];
+const seasonImages=seasonSources.map(()=>new Image());
+function loadSeason(index){const image=seasonImages[index];if(!image.getAttribute('src'))image.src=seasonSources[index];}
+loadSeason(0);
+const seasonProps=new Image(),wardrobe=new Image();
+seasonProps.addEventListener('load',()=>{
+ const frames={planter:[39,85,468,258],watering:[577,79,473,266],
+  melon:[43,417,468,269],cooler:[587,456,466,228],
+  fallHeap:[34,846,478,209],pumpkins:[577,757,431,300],
+  snow:[31,1200,485,178],sled:[578,1217,477,156]};
+ for(const [type,[x,y,width,height]] of Object.entries(frames)){
+  const sprite=document.createElement('canvas');
+  sprite.width=width;sprite.height=height;
+  const sx=seasonProps.naturalWidth/1086,sy=seasonProps.naturalHeight/1448;
+  sprite.getContext('2d').drawImage(seasonProps,x*sx,y*sy,width*sx,height*sy,0,0,width,height);
+  cutouts.set(type,sprite);
+ }
+});
+seasonProps.src='./street-art-v5/648166303e4d597d.webp';
+wardrobe.addEventListener('load',()=>{
+ const rows=[
+  [[125,12,251,269],[574,5,259,258],[1008,32,338,243]],
+  [[125,282,251,264],[574,272,259,256],[1008,301,338,242]],
+  [[125,547,251,267],[574,542,259,265],[1008,570,338,240]],
+  [[125,815,251,271],[563,811,273,263],[1008,836,339,250]]
+ ];
+ const sx=wardrobe.naturalWidth/1448,sy=wardrobe.naturalHeight/1086;
+ for(const [season,frames] of rows.entries()){
+  for(const [index,[x,y,width,height]] of frames.entries()){
+   const sprite=document.createElement('canvas');
+   sprite.width=width;sprite.height=height;
+   sprite.getContext('2d').drawImage(wardrobe,x*sx,y*sy,width*sx,height*sy,0,0,width,height);
+   cutouts.set(season+'-'+['sideRun','jump','slide'][index],sprite);
+  }
+ }
+});
+wardrobe.src='./street-art-v5/b3c8c12640514cf3.webp';
+const stalls=new Image();
+stalls.addEventListener('load',()=>{
+ const frames={tanghulu:[10,88,301,258],repair:[385,87,314,258],books:[744,34,325,312]};
+ for(const [type,[x,y,width,height]] of Object.entries(frames)){
+  const sprite=document.createElement('canvas');
+  sprite.width=width;sprite.height=height;
+  sprite.getContext('2d').drawImage(stalls,x,y,width,height,0,0,width,height);
+  cutouts.set(type,sprite);
+ }
+});
+stalls.src='./street-art-v5/7831c0d70d34333e.webp';
+const breakfastArt=new Image();
+breakfastArt.addEventListener('load',()=>{
+ const sprite=document.createElement('canvas');sprite.width=380;sprite.height=400;
+ sprite.getContext('2d').drawImage(breakfastArt,35,59,1128,1188,0,0,sprite.width,sprite.height);
+ cutouts.set('breakfast',sprite);
+});
+breakfastArt.src='./street-art-v5/793bc7f5104c77e9.webp';
+leafPile.addEventListener('load',()=>{
+ const sprite=document.createElement('canvas');sprite.width=420;sprite.height=101;
+ sprite.getContext('2d').drawImage(leafPile,142,148,1872,453,0,0,sprite.width,sprite.height);
+ cutouts.set('leaves',sprite);
+});
+leafPile.src='./street-art-v5/5a54f48e1bf8634a.webp';
+const artwork={
+ sideRun:[59,60,267,303],jump:[413,50,270,281],slide:[733,92,352,253],box:[1120,92,270,233],
+ cart:[51,382,296,323],beam:[382,454,322,227],coin:[780,422,243,253],magnet:[1133,429,238,251],
+ shield:[69,749,250,300],boost:[396,752,301,296]
+};
+function prepareArt(){
+ const sx=spriteSheet.naturalWidth/1450,sy=sx;
+ for(const [key,[x,y,w,h]] of Object.entries(artwork)){
+  const sprite=document.createElement('canvas');
+  sprite.width=w;sprite.height=h;
+  sprite.getContext('2d').drawImage(spriteSheet,x*sx,y*sy,w*sx,h*sy,0,0,w,h);
+  cutouts.set(key,sprite);
+ }
+}
+spriteSheet.addEventListener('load',prepareArt);
+let exitStrip;
+function makeExitStrip(){
+ const strip=document.createElement('canvas');
+ strip.width=exitLength;strip.height=540;
+ const paint=strip.getContext('2d');
+ paint.drawImage(streetExit,0,129,exitLength,540,0,0,exitLength,540);
+ // Carry the park's paper, bank and paving past the cut before the exit takes over.
+ for(let y=0;y<540;y++){
+  const width=38+Math.round(11*Math.sin(y/19)+8*Math.sin(y/43));
+  for(let x=0;x<width;x++){
+   const t=x/width;
+   paint.globalAlpha=1-t*t*(3-2*t);
+   paint.drawImage(streetArt,streetLength-1-Math.min(x,streetLength-1),129+y,1,1,x,y,1,1);
+  }
+ }
+ return strip;
+}
+// Baselines follow the far edge of the pavement, behind the running lane.
+const roadsideProps=[
+ {x:660,y:429,type:'leaves',width:41,height:10},
+ {x:1458,y:430,type:'leaves',width:35,height:8,flip:true}
+];
+function paintRoadside(offset){
+ for(const {x,y,type,width,height,flip} of roadsideProps){
+  const screenX=offset+x,sprite=cutouts.get(type);
+  if(!sprite||screenX < -width||screenX > 960+width)continue;
+  g.save();g.translate(screenX,y);
+  paintContactShadow(type,width,2.5);
+  if(flip)g.scale(-1,1);
+  g.drawImage(sprite,-width/2,-height,width,height);
+  g.restore();
+ }
+}
+function paintContactShadow(type,width,depth){
+ g.fillStyle='#59402b36';
+ g.beginPath();
+ if(type==='breakfast'){
+  for(const wheel of [-.17,.24]){
+   g.moveTo(width*(wheel+.1),0);
+   g.ellipse(width*wheel,0,width*.1,depth,0,0,Math.PI*2);
+  }
+ }else g.ellipse(0,0,width*.43,type==='leaves'?depth*.55:depth,0,0,Math.PI*2);
+ g.fill();
+}
+function scenery(){
+ if(seasonImages[0].naturalWidth){
+  // Align the midpoint of the blended strip with the runner at the season change.
+  const offset=Math.min(235-seasonOverlap/2,distance*.155);
+  const scroll=distance*seasonStride/seasonLength-offset;
+  const first=Math.max(0,Math.floor((scroll-seasonOverlap)/seasonStride));
+  for(let index=first;index*seasonStride<scroll+canvas.width;index++){
+   const season=index%seasons.length;
+   const x=Math.round(index*seasonStride-scroll);
+   loadSeason((season+1)%seasons.length);
+   const image=seasonImages[season].naturalWidth?seasonImages[season]:seasonImages[0];
+   if(index===first)g.drawImage(image,x,0);
+   else{
+    g.drawImage(image,seasonOverlap,0,streetLength-seasonOverlap,canvas.height,
+      x+seasonOverlap,0,streetLength-seasonOverlap,canvas.height);
+    const edgeIndex=seasonImages.indexOf(image);
+    g.drawImage(seasonEdges[edgeIndex]??=makeSeasonEdge(image),x,0);
+   }
+  }
+  return;
+ }
+ if(streetArt.naturalWidth&&streetExit.naturalWidth){
+  exitStrip??=makeExitStrip();
+  const camera=cameraX(),stride=streetLength+exitLength;
+  const first=Math.max(0,Math.floor(camera/stride));
+  for(let tile=first;tile*stride<camera+960;tile++){
+   const x=tile*stride-camera;
+   g.drawImage(streetArt,x,0);
+   g.drawImage(streetExit,x+streetLength,0);
+   g.drawImage(exitStrip,x+streetLength,129);
+   g.save();g.translate(0,129);paintRoadside(x);g.restore();
+  }
+ }
+ else{g.fillStyle='#d9bc93';g.fillRect(0,0,canvas.width,canvas.height);}
+}
+const seasonEdges=[];
+function makeSeasonEdge(image){
+ const strip=document.createElement('canvas');
+ strip.width=seasonOverlap;strip.height=canvas.height;
+ const paint=strip.getContext('2d');
+ paint.drawImage(image,0,0,strip.width,strip.height,0,0,strip.width,strip.height);
+ const fade=paint.createLinearGradient(0,0,strip.width,0);
+ fade.addColorStop(0,'#0000');fade.addColorStop(1,'#000');
+ paint.globalCompositeOperation='destination-in';
+ paint.fillStyle=fade;paint.fillRect(0,0,strip.width,strip.height);
+ return strip;
+}
+const itemHeight={coin:24,magnet:37,shield:36,boost:36};
+function drawItem(item){
+ if(item.done)return;
+ const x=origin+item.at-cameraX();
+ if(x < -60||x>1020)return;
+ const image=cutouts.get(item.type);if(!image)return;
+ const obstacle=obstacles[item.type];
+ if(obstacle){
+  const {width,height,topShift,shadow}=obstacle;
+  g.save();g.translate(x,ground);
+  paintContactShadow(item.type,item.type==='breakfast'?width:shadow/.43,3);
+  // Correct the top edge while keeping the wheels and feet on the sidewalk.
+  g.transform(1,0,-topShift/height,1,0,0);
+  const compression=item.spring>0?Math.max(0,Math.sin((.42-item.spring)*25))*item.spring*22:0;
+  g.drawImage(image,-width/2,-height+compression,width,height-compression);
+  g.restore();
+  return;
+ }
+ const h=itemHeight[item.type],w=h*image.width/image.height;
+ const y=ground-(item.type==='coin'?item.level-h/2:power.includes(item.type)?12:0);
+ g.drawImage(image,x-w/2,y-h,w,h);
+}
+function player(){
+ const x=origin+distance-cameraX(),cycle=Math.sin(distance*.083);
+ g.fillStyle='#412c234d';g.beginPath();g.ellipse(x,ground+1,26,5,0,0,Math.PI*2);g.fill();
+ const key=slide>0?'slide':height>0?'jump':'sideRun';
+ const season=Math.floor(distance/seasonLength)%seasons.length;
+ const seasonalImage=cutouts.get(season+'-'+key);
+ const image=seasonalImage||cutouts.get(key);if(!image)return;
+ const scale=96/artwork.sideRun[3];
+ const h=key==='slide'?(seasonalImage?76:image.height*scale*.84):96;
+ const w=key==='slide'&&!seasonalImage?image.width*scale:h*image.width/image.height;
+ g.save();g.translate(x,ground-height-(key==='sideRun'?Math.abs(cycle)*3:0));
+ if(key==='sideRun')g.rotate(cycle*.035);
+ if(shield){g.strokeStyle='#79cdd3bd';g.lineWidth=2;g.beginPath();g.ellipse(0,-h/2,38,h*.58,0,0,Math.PI*2);g.stroke();}
+ g.drawImage(image,-w/2,-h,w,h);g.restore();
+}
+function frame(now){
+ const dt=last?Math.min(.045,(now-last)/1000):0;last=now;advance(dt);scenery();
+ for(const item of objects)drawItem(item);
+ player();requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></html>
